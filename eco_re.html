@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoLoop — Waste Recycling Marketplace</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Custom scrollbar for clean UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm">
+            <!-- Recycle Icon -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight text-slate-900">EcoLoop</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                3-Sided Marketplace
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">Connecting Households, Scrap Collectors & Certified Recyclers</p>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Actions -->
+        <div class="flex lg:hidden items-center gap-2">
+          <button onclick="openRateModal()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            ⚙️ Rates
+          </button>
+          <button onclick="resetDemoData()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-600">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Role Switcher Tabs -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 w-full lg:w-auto overflow-x-auto">
+        <button id="tab-household" onclick="switchRole('household')" class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex-1 lg:flex-initial whitespace-nowrap bg-white text-emerald-700 shadow-sm">
+          <span>🏠 1. Household Portal</span>
+        </button>
+        <button id="tab-collector" onclick="switchRole('collector')" class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex-1 lg:flex-initial whitespace-nowrap text-slate-600 hover:text-slate-900">
+          <span>🚚 2. Collector App</span>
+          <span id="badge-collector" class="px-1.5 py-0.5 text-[11px] rounded-full bg-amber-500 text-white font-bold">2</span>
+        </button>
+        <button id="tab-recycler" onclick="switchRole('recycler')" class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex-1 lg:flex-initial whitespace-nowrap text-slate-600 hover:text-slate-900">
+          <span>🏭 3. Recycler B2B Hub</span>
+          <span id="badge-recycler" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-600 text-white font-bold">2</span>
+        </button>
+      </div>
+
+      <!-- Desktop Admin Rate Manager & Reset -->
+      <div class="hidden lg:flex items-center gap-2">
+        <button onclick="openRateModal()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+          <span>⚙️ Admin Rate Manager</span>
+        </button>
+        <button onclick="resetDemoData()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs font-semibold text-slate-500 transition cursor-pointer" title="Reset saved browser data to initial state">
+          ↺ Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION BANNER -->
+  <div id="toast-banner" class="hidden bg-emerald-900 text-white border-b border-emerald-700 px-4 py-2.5 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="text-emerald-300 text-base">✨</span>
+        <div>
+          <span id="toast-title" class="font-bold text-emerald-200 mr-2"></span>
+          <span id="toast-message" class="text-emerald-50"></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <button id="toast-action-btn" class="hidden px-3 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition cursor-pointer"></button>
+        <button onclick="hideToast()" class="text-emerald-300 hover:text-white text-xs px-2 py-0.5 cursor-pointer">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
+    <!-- Dynamic Role Content Injected Here -->
+    <div id="app-content"></div>
+  </main>
+
+  <!-- COLLECTOR WEIGHING & OTP VERIFICATION MODAL -->
+  <div id="weigh-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+            ● Bluetooth Smart Scale Connected
+          </span>
+          <h3 id="modal-pickup-title" class="text-lg font-bold text-slate-900 mt-1">Doorstep Weighing</h3>
+          <p id="modal-pickup-household" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeWeighModal()" class="text-slate-400 hover:text-slate-700 text-sm font-semibold cursor-pointer">✕ Close</button>
+      </div>
+
+      <form onsubmit="submitWeighIn(event)" class="space-y-4">
+        <div id="modal-weigh-items" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Household Verification OTP</label>
+            <input id="modal-otp-input" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold tracking-widest bg-slate-50 focus:outline-none focus:border-emerald-600" />
+            <span id="modal-otp-hint" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col justify-center">
+            <span class="text-xs text-emerald-800 font-medium">Final Verified Payout</span>
+            <span id="modal-final-payout" class="text-2xl font-extrabold text-emerald-800">₹0</span>
+            <span id="modal-payout-method" class="text-[10px] text-emerald-600"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeWeighModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            ✓ Verify Weight & Release Instant Payout
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN DYNAMIC RATE MANAGER MODAL -->
+  <div id="rate-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-200">
+            Admin Pricing Engine
+          </span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1">Live Scrap Market Rate Manager</h3>
+          <p class="text-xs text-slate-500">Update household doorstep rates and B2B bulk recycler rates (₹/kg)</p>
+        </div>
+        <button onclick="closeRateModal()" class="text-slate-400 hover:text-slate-700 text-sm font-semibold cursor-pointer">✕ Close</button>
+      </div>
+
+      <form onsubmit="saveCustomRates(event)" class="space-y-3">
+        <div id="rate-modal-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeRateModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+            Save & Broadcast Live Rates
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800">EcoLoop Waste Recycling Marketplace</span>
+        <span>•</span>
+        <span>Self-Contained Single-File HTML Web App</span>
+      </div>
+      <div>
+        Workflow: <strong>1. Schedule in Household</strong> → <strong>2. Weigh in Collector App</strong> → <strong>3. Procure in Recycler Hub</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION JAVASCRIPT LOGIC -->
+  <script>
+    const STORAGE_KEY = 'ecoloop_marketplace_state_v1';
+
+    const DEFAULT_STATE = {
+      activeRole: 'household',
+      householdWallet: 1245,
+      collectorEarnings: 4820,
+      collectorFilter: 'all',
+      recyclerCategoryFilter: 'all',
+      calcCategory: 'paper',
+      calcWeight: 10,
+      pickupForm: {
+        date: '2026-11-06',
+        slot: 'Morning (09:00 AM - 12:00 PM)',
+        address: 'Flat 402, Green Valley Apartments, Indiranagar, Bengaluru',
+        payoutMethod: 'UPI (ananya.s@okaxis)',
+        selectedItems: [
+          { categoryId: 'paper', estWeight: 10 },
+          { categoryId: 'plastic', estWeight: 4 }
+        ]
+      },
+      customBuyOrder: {
+        categoryId: 'metal',
+        targetWeight: 500,
+        offeredRate: 40
+      },
+      catalog: [
+        {
+          id: 'paper',
+          name: 'Newspaper & Paper',
+          icon: '📰',
+          householdRate: 15,
+          bulkRate: 19,
+          unit: 'kg',
+          co2PerKg: 1.8,
+          badgeColor: 'bg-amber-100 text-amber-800',
+          desc: 'Old newspapers, magazines, books, office records'
+        },
+        {
+          id: 'cardboard',
+          name: 'Corrugated Cardboard',
+          icon: '📦',
+          householdRate: 12,
+          bulkRate: 16,
+          unit: 'kg',
+          co2PerKg: 1.5,
+          badgeColor: 'bg-orange-100 text-orange-800',
+          desc: 'Delivery boxes, cartons, brown packaging'
+        },
+        {
+          id: 'plastic',
+          name: 'PET & HDPE Plastic',
+          icon: '🧴',
+          householdRate: 20,
+          bulkRate: 26,
+          unit: 'kg',
+          co2PerKg: 2.5,
+          badgeColor: 'bg-sky-100 text-sky-800',
+          desc: 'Water bottles, beverage containers, milk jugs'
+        },
+        {
+          id: 'metal',
+          name: 'Iron & Steel Scrap',
+          icon: '🔩',
+          householdRate: 32,
+          bulkRate: 40,
+          unit: 'kg',
+          co2PerKg: 3.2,
+          badgeColor: 'bg-slate-200 text-slate-800',
+          desc: 'Iron rods, utensils, tins, structural scrap'
+        },
+        {
+          id: 'ewaste',
+          name: 'E-Waste & Appliances',
+          icon: '💻',
+          householdRate: 65,
+          bulkRate: 82,
+          unit: 'kg',
+          co2PerKg: 4.6,
+          badgeColor: 'bg-emerald-100 text-emerald-800',
+          desc: 'Circuit boards, cables, old phones, small electronics'
+        },
+        {
+          id: 'copper',
+          name: 'Copper & Brass Metals',
+          icon: '⚡',
+          householdRate: 380,
+          bulkRate: 430,
+          unit: 'kg',
+          co2PerKg: 5.4,
+          badgeColor: 'bg-rose-100 text-rose-800',
+          desc: 'Copper wiring, brass fittings, motor coils'
+        }
+      ],
+      pickups: [
+        {
+          id: 'PKP-9042',
+          householdName: 'Ananya Sharma',
+          address: 'Flat 402, Green Valley Apartments, Indiranagar, Bengaluru',
+          date: '2026-11-05',
+          slot: 'Morning (09:00 AM - 12:00 PM)',
+          status: 'Assigned',
+          collectorName: 'Ramesh Kumar (Agent #K-108)',
+          otp: '4829',
+          payoutMethod: 'UPI (ananya.s@okaxis)',
+          items: [
+            { categoryId: 'paper', estWeight: 12, actualWeight: null },
+            { categoryId: 'plastic', estWeight: 5, actualWeight: null },
+            { categoryId: 'ewaste', estWeight: 3, actualWeight: null }
+          ],
+          estimatedTotal: 475,
+          finalTotal: null
+        },
+        {
+          id: 'PKP-9039',
+          householdName: 'Vikramjit Nair',
+          address: 'Plot 18, 4th Cross, Koramangala 3rd Block, Bengaluru',
+          date: '2026-11-05',
+          slot: 'Afternoon (12:30 PM - 03:30 PM)',
+          status: 'Pending',
+          collectorName: null,
+          otp: '7310',
+          payoutMethod: 'EcoWallet Instant Credit',
+          items: [
+            { categoryId: 'cardboard', estWeight: 18, actualWeight: null },
+            { categoryId: 'metal', estWeight: 8, actualWeight: null }
+          ],
+          estimatedTotal: 472,
+          finalTotal: null
+        },
+        {
+          id: 'PKP-8991',
+          householdName: 'Ananya Sharma',
+          address: 'Flat 402, Green Valley Apartments, Indiranagar, Bengaluru',
+          date: '2026-10-28',
+          slot: 'Morning (09:00 AM - 12:00 PM)',
+          status: 'Completed',
+          collectorName: 'Ramesh Kumar (Agent #K-108)',
+          otp: '6104',
+          payoutMethod: 'UPI (ananya.s@okaxis)',
+          items: [
+            { categoryId: 'paper', estWeight: 15, actualWeight: 16.5 },
+            { categoryId: 'cardboard', estWeight: 10, actualWeight: 11.0 },
+            { categoryId: 'metal', estWeight: 4, actualWeight: 4.5 }
+          ],
+          estimatedTotal: 473,
+          finalTotal: 524
+        }
+      ],
+      bulkLots: [
+        {
+          id: 'LOT-B2B-301',
+          hubName: 'Indiranagar Micro-Aggregation Hub #4',
+          collectorLead: 'Ramesh Kumar & Cluster (6 Agents)',
+          categoryId: 'plastic',
+          weightKg: 340,
+          ratePerKg: 26,
+          purityGrade: 'Grade A - Washed & Baled PET',
+          status: 'Available',
+          listedTime: '2 hours ago',
+          eprCertId: null,
+          buyerName: null
+        },
+        {
+          id: 'LOT-B2B-302',
+          hubName: 'Koramangala Dry Waste Collection Center',
+          collectorLead: 'Suresh Babu & Cluster (9 Agents)',
+          categoryId: 'ewaste',
+          weightKg: 125,
+          ratePerKg: 82,
+          purityGrade: 'Grade A - Segregated PCB & Cabling',
+          status: 'Available',
+          listedTime: '4 hours ago',
+          eprCertId: null,
+          buyerName: null
+        },
+        {
+          id: 'LOT-B2B-298',
+          hubName: 'Whitefield Eco-Recovery Hub #2',
+          collectorLead: 'Mohammed Irfan & Cluster',
+          categoryId: 'paper',
+          weightKg: 620,
+          ratePerKg: 19,
+          purityGrade: 'Grade A - Dry Bundled ONP (Old Newspaper)',
+          status: 'Procured',
+          listedTime: 'Yesterday',
+          eprCertId: 'EPR-IN-KA-2026-88412',
+          buyerName: 'GreenCycle Pulp & Packaging Ltd.'
+        }
+      ],
+      postedBuyOrders: [
+        {
+          id: 'ORD-771',
+          buyer: 'EcoMet Alloys & Recycling Pvt. Ltd.',
+          categoryId: 'metal',
+          targetWeight: 1000,
+          offeredRate: 41
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeWeighPickupId = null;
+    let modalWeighItems = [];
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderApp();
+      showToast('Demo Data Reset', 'All pickups, inventory, and rates have been restored to their initial defaults.');
+    }
+
+    function getCategory(id) {
+      return state.catalog.find(c => c.id === id) || state.catalog[0];
+    }
+
+    function switchRole(role) {
+      state.activeRole = role;
+      saveState();
+      renderApp();
+    }
+
+    // Toast notification helper
+    function showToast(title, message, targetRole = null) {
+      const banner = document.getElementById('toast-banner');
+      const titleEl = document.getElementById('toast-title');
+      const msgEl = document.getElementById('toast-message');
+      const actionBtn = document.getElementById('toast-action-btn');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (targetRole && targetRole !== state.activeRole) {
+        actionBtn.classList.remove('hidden');
+        actionBtn.textContent = targetRole === 'collector' ? 'Open Collector App →' : 'Open Recycler B2B Hub →';
+        actionBtn.onclick = () => {
+          switchRole(targetRole);
+          hideToast();
+        };
+      } else {
+        actionBtn.classList.add('hidden');
+      }
+
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    // Calculate environmental & inventory metrics
+    function getMetrics() {
+      let totalRecycledKg = 48.0;
+      let totalCo2Saved = 96.4;
+      const inventory = {
+        paper: 85,
+        cardboard: 60,
+        plastic: 45,
+        metal: 32,
+        ewaste: 18,
+        copper: 6
+      };
+
+      state.pickups.forEach(p => {
+        if (p.status === 'Completed') {
+          p.items.forEach(item => {
+            const w = Number(item.actualWeight || item.estWeight || 0);
+            const cat = getCategory(item.categoryId);
+            totalRecycledKg += w;
+            totalCo2Saved += w * cat.co2PerKg;
+            inventory[item.categoryId] = (inventory[item.categoryId] || 0) + w;
+          });
+        }
+      });
+
+      return {
+        totalRecycledKg: totalRecycledKg.toFixed(1),
+        totalCo2Saved: totalCo2Saved.toFixed(1),
+        inventory
+      };
+    }
+
+    // --- HOUSEHOLD ACTIONS ---
+    function addScrapCategoryToForm(catId) {
+      const existing = state.pickupForm.selectedItems.find(i => i.categoryId === catId);
+      if (existing) {
+        existing.estWeight = Number(existing.estWeight) + 2;
+      } else {
+        state.pickupForm.selectedItems.push({ categoryId: catId, estWeight: 5 });
+      }
+      saveState();
+      renderApp();
+    }
+
+    function updateFormItemWeight(catId, value) {
+      const val = Math.max(1, Number(value) || 1);
+      state.pickupForm.selectedItems = state.pickupForm.selectedItems.map(i =>
+        i.categoryId === catId ? { ...i, estWeight: val } : i
+      );
+      saveState();
+      renderApp();
+    }
+
+    function removeFormItem(catId) {
+      if (state.pickupForm.selectedItems.length <= 1) return;
+      state.pickupForm.selectedItems = state.pickupForm.selectedItems.filter(i => i.categoryId !== catId);
+      saveState();
+      renderApp();
+    }
+
+    function updateCalc(field, value) {
+      if (field === 'category') state.calcCategory = value;
+      if (field === 'weight') state.calcWeight = Math.max(1, Number(value) || 1);
+      saveState();
+      renderApp();
+    }
+
+    function handleScheduleSubmit(e) {
+      e.preventDefault();
+      const dateEl = document.getElementById('form-date');
+      const slotEl = document.getElementById('form-slot');
+      const addrEl = document.getElementById('form-address');
+      const payEl = document.getElementById('form-payout');
+
+      state.pickupForm.date = dateEl.value;
+      state.pickupForm.slot = slotEl.value;
+      state.pickupForm.address = addrEl.value;
+      state.pickupForm.payoutMethod = payEl.value;
+
+      const estTotal = state.pickupForm.selectedItems.reduce((sum, item) => {
+        return sum + getCategory(item.categoryId).householdRate * (Number(item.estWeight) || 0);
+      }, 0);
+
+      const newId = 'PKP-' + Math.floor(9050 + Math.random() * 900);
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+
+      const newPickup = {
+        id: newId,
+        householdName: 'Ananya Sharma',
+        address: state.pickupForm.address,
+        date: state.pickupForm.date,
+        slot: state.pickupForm.slot,
+        status: 'Pending',
+        collectorName: null,
+        otp: otp,
+        payoutMethod: state.pickupForm.payoutMethod,
+        items: state.pickupForm.selectedItems.map(i => ({
+          categoryId: i.categoryId,
+          estWeight: Number(i.estWeight),
+          actualWeight: null
+        })),
+        estimatedTotal: estTotal,
+        finalTotal: null
+      };
+
+      state.pickups.unshift(newPickup);
+      saveState();
+      renderApp();
+      showToast(
+        `Pickup ${newId} Scheduled!`,
+        `Estimated payout ₹${estTotal}. Switch to the Collector App to accept & weigh this pickup.`,
+        'collector'
+      );
+    }
+
+    // --- COLLECTOR ACTIONS ---
+    function setCollectorFilter(filterVal) {
+      state.collectorFilter = filterVal;
+      saveState();
+      renderApp();
+    }
+
+    function acceptPickupJob(pickupId) {
+      state.pickups = state.pickups.map(p =>
+        p.id === pickupId
+          ? { ...p, status: 'Assigned', collectorName: 'Ramesh Kumar (Agent #K-108)' }
+          : p
+      );
+      saveState();
+      renderApp();
+      showToast(`Job ${pickupId} Accepted`, 'Route added to your active queue. Click "Weigh & Complete Pickup" at the doorstep.');
+    }
+
+    function openWeighModal(pickupId) {
+      const pickup = state.pickups.find(p => p.id === pickupId);
+      if (!pickup) return;
+      activeWeighPickupId = pickupId;
+      modalWeighItems = pickup.items.map(it => ({
+        categoryId: it.categoryId,
+        estWeight: it.estWeight,
+        actualWeight: it.actualWeight !== null ? it.actualWeight : it.estWeight
+      }));
+
+      document.getElementById('modal-pickup-title').textContent = `Doorstep Weighing: ${pickup.id}`;
+      document.getElementById('modal-pickup-household').textContent = `Household: ${pickup.householdName} • ${pickup.address}`;
+      document.getElementById('modal-otp-input').value = pickup.otp;
+      document.getElementById('modal-otp-hint').textContent = `Pre-filled with Household OTP (${pickup.otp}) for quick testing`;
+      document.getElementById('modal-payout-method').textContent = `Via ${pickup.payoutMethod}`;
+
+      renderWeighModalItems();
+      document.getElementById('weigh-modal').classList.remove('hidden');
+    }
+
+    function renderWeighModalItems() {
+      const container = document.getElementById('modal-weigh-items');
+      let total = 0;
+
+      container.innerHTML = modalWeighItems.map((item, idx) => {
+        const cat = getCategory(item.categoryId);
+        const sub = cat.householdRate * (Number(item.actualWeight) || 0);
+        total += sub;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-slate-900">${cat.icon} ${cat.name}</div>
+              <div class="text-xs text-slate-500">Est: ${item.estWeight} kg • Rate: ₹${cat.householdRate}/kg</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase">Actual (kg)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  value="${item.actualWeight}"
+                  oninput="updateModalWeight(${idx}, this.value)"
+                  class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold text-center"
+                  required
+                />
+              </div>
+              <div class="text-right min-w-[65px]">
+                <span class="text-[10px] text-slate-400 block">Subtotal</span>
+                <span class="text-sm font-bold text-emerald-700">₹${sub.toFixed(0)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-final-payout').textContent = `₹${total.toFixed(0)}`;
+    }
+
+    function updateModalWeight(index, val) {
+      modalWeighItems[index].actualWeight = Math.max(0.5, Number(val) || 0);
+      renderWeighModalItems();
+    }
+
+    function closeWeighModal() {
+      activeWeighPickupId = null;
+      document.getElementById('weigh-modal').classList.add('hidden');
+    }
+
+    function submitWeighIn(e) {
+      e.preventDefault();
+      if (!activeWeighPickupId) return;
+
+      let finalPayout = 0;
+      let bulkValue = 0;
+
+      modalWeighItems.forEach(item => {
+        const cat = getCategory(item.categoryId);
+        const w = Number(item.actualWeight) || 0;
+        finalPayout += cat.householdRate * w;
+        bulkValue += cat.bulkRate * w;
+      });
+
+      const collectorMargin = Math.max(25, Math.round(bulkValue - finalPayout));
+
+      state.pickups = state.pickups.map(p =>
+        p.id === activeWeighPickupId
+          ? {
+              ...p,
+              status: 'Completed',
+              collectorName: p.collectorName || 'Ramesh Kumar (Agent #K-108)',
+              items: modalWeighItems.map(i => ({ ...i })),
+              finalTotal: Math.round(finalPayout)
+            }
+          : p
+      );
+
+      state.householdWallet = Math.round(state.householdWallet + finalPayout);
+      state.collectorEarnings = Math.round(state.collectorEarnings + collectorMargin);
+
+      const completedId = activeWeighPickupId;
+      closeWeighModal();
+      saveState();
+      renderApp();
+
+      showToast(
+        `Pickup ${completedId} Verified & Paid!`,
+        `₹${Math.round(finalPayout)} credited to Household Wallet. Scrap added to Collector Inventory for B2B Recyclers.`,
+        'recycler'
+      );
+    }
+
+    function listInventoryAsBulkLot(categoryId) {
+      const metrics = getMetrics();
+      const weight = Math.round(metrics.inventory[categoryId] || 0);
+      if (weight < 5) return;
+
+      const cat = getCategory(categoryId);
+      const newLot = {
+        id: 'LOT-B2B-' + Math.floor(305 + Math.random() * 90),
+        hubName: 'Indiranagar Micro-Aggregation Hub #4',
+        collectorLead: 'Ramesh Kumar & Cluster',
+        categoryId: categoryId,
+        weightKg: weight,
+        ratePerKg: cat.bulkRate,
+        purityGrade: `Grade A - Sorted & Baled ${cat.name}`,
+        status: 'Available',
+        listedTime: 'Just now',
+        eprCertId: null,
+        buyerName: null
+      };
+
+      state.bulkLots.unshift(newLot);
+      saveState();
+      renderApp();
+      showToast(
+        `Listed ${newLot.id} on B2B Exchange!`,
+        `${newLot.weightKg} kg of ${cat.name} is now live in the Recycler B2B Hub.`,
+        'recycler'
+      );
+    }
+
+    // --- RECYCLER B2B ACTIONS ---
+    function setRecyclerFilter(catId) {
+      state.recyclerCategoryFilter = catId;
+      saveState();
+      renderApp();
+    }
+
+    function procureBulkLot(lotId) {
+      const certId = 'EPR-IN-KA-2026-' + Math.floor(10000 + Math.random() * 89999);
+      const target = state.bulkLots.find(l => l.id === lotId);
+
+      state.bulkLots = state.bulkLots.map(l =>
+        l.id === lotId
+          ? {
+              ...l,
+              status: 'Procured',
+              buyerName: 'GreenCycle Industrial Recyclers Ltd.',
+              eprCertId: certId
+            }
+          : l
+      );
+
+      if (target) {
+        const bonus = Math.round(target.weightKg * target.ratePerKg * 0.08);
+        state.collectorEarnings += bonus;
+      }
+
+      saveState();
+      renderApp();
+      showToast(
+        `Bulk Lot ${lotId} Procured!`,
+        `Official EPR Compliance Certificate ${certId} issued and settlement dispatched to the Collector Hub.`
+      );
+    }
+
+    function handlePostBuyOrder(e) {
+      e.preventDefault();
+      const catId = document.getElementById('b2b-order-cat').value;
+      const weight = Number(document.getElementById('b2b-order-weight').value) || 500;
+      const rate = Number(document.getElementById('b2b-order-rate').value) || 35;
+
+      const newOrder = {
+        id: 'ORD-' + Math.floor(780 + Math.random() * 200),
+        buyer: 'GreenCycle Industrial Recyclers Ltd.',
+        categoryId: catId,
+        targetWeight: weight,
+        offeredRate: rate
+      };
+
+      state.postedBuyOrders.unshift(newOrder);
+      saveState();
+      renderApp();
+      showToast(
+        `Bulk Buy Order ${newOrder.id} Broadcasted`,
+        `Local collector clusters notified for ${weight} kg at ₹${rate}/kg.`
+      );
+    }
+
+    // --- ADMIN RATE MANAGER MODAL ---
+    function openRateModal() {
+      const list = document.getElementById('rate-modal-list');
+      list.innerHTML = state.catalog.map((cat, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <span class="font-bold text-sm text-slate-900">${cat.icon} ${cat.name}</span>
+            <span class="text-xs text-slate-400 block">CO₂ Factor: ${cat.co2PerKg} kg/kg</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase">Household (₹/kg)</label>
+              <input type="number" id="rate-hh-${idx}" min="1" value="${cat.householdRate}" class="w-24 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold text-center" required />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase">B2B Bulk (₹/kg)</label>
+              <input type="number" id="rate-b2b-${idx}" min="1" value="${cat.bulkRate}" class="w-24 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold text-center text-emerald-700" required />
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('rate-modal').classList.remove('hidden');
+    }
+
+    function closeRateModal() {
+      document.getElementById('rate-modal').classList.add('hidden');
+    }
+
+    function saveCustomRates(e) {
+      e.preventDefault();
+      state.catalog.forEach((cat, idx) => {
+        const hh = Number(document.getElementById(`rate-hh-${idx}`).value);
+        const b2b = Number(document.getElementById(`rate-b2b-${idx}`).value);
+        if (hh > 0) cat.householdRate = hh;
+        if (b2b > 0) cat.bulkRate = b2b;
+      });
+      closeRateModal();
+      saveState();
+      renderApp();
+      showToast('Market Rates Updated!', 'New scrap buying and bulk wholesale rates are now live across all 3 portals.');
+    }
+
+    // --- MAIN RENDER FUNCTION ---
+    function renderApp() {
+      // Update top navigation tabs & badges
+      const roles = ['household', 'collector', 'recycler'];
+      roles.forEach(r => {
+        const btn = document.getElementById(`tab-${r}`);
+        if (state.activeRole === r) {
+          btn.className = 'flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex-1 lg:flex-initial whitespace-nowrap bg-white text-emerald-700 shadow-sm cursor-pointer';
+        } else {
+          btn.className = 'flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex-1 lg:flex-initial whitespace-nowrap text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+      });
+
+      const activeJobsCount = state.pickups.filter(p => p.status !== 'Completed').length;
+      const availableLotsCount = state.bulkLots.filter(l => l.status === 'Available').length;
+      document.getElementById('badge-collector').textContent = activeJobsCount;
+      document.getElementById('badge-recycler').textContent = availableLotsCount;
+
+      const container = document.getElementById('app-content');
+      const metrics = getMetrics();
+
+      if (state.activeRole === 'household') {
+        container.innerHTML = renderHouseholdView(metrics);
+      } else if (state.activeRole === 'collector') {
+        container.innerHTML = renderCollectorView(metrics);
+      } else {
+        container.innerHTML = renderRecyclerView(metrics);
+      }
+    }
+
+    // --- VIEW 1: HOUSEHOLD PORTAL HTML ---
+    function renderHouseholdView(metrics) {
+      const calcCat = getCategory(state.calcCategory);
+      const calcTotal = calcCat.householdRate * state.calcWeight;
+
+      const formEstTotal = state.pickupForm.selectedItems.reduce((sum, item) => {
+        return sum + getCategory(item.categoryId).householdRate * (Number(item.estWeight) || 0);
+      }, 0);
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero & Impact Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2 bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-emerald-50 text-xs font-medium mb-3">
+                  ✓ Verified Household • Indiranagar, Bengaluru
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                  Turn Household Scrap Into Instant Cash
+                </h1>
+                <p class="text-emerald-100 text-xs sm:text-sm mt-1">
+                  Transparent digital weighing at your doorstep with instant UPI payouts and zero middlemen.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center gap-4 text-xs text-emerald-50">
+                <span>✓ ISO-Certified Bluetooth Scales</span>
+                <span>✓ Background-Verified Pickup Agents</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">EcoWallet & UPI</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">💳</span>
+              </div>
+              <div class="my-2">
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">₹${state.householdWallet.toLocaleString('en-IN')}</div>
+                <p class="text-xs text-emerald-600 font-semibold mt-1">Linked UPI: ananya.s@okaxis</p>
+              </div>
+              <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-slate-100">
+                <span>Auto-settles upon OTP weigh-in</span>
+                <span class="text-emerald-700 font-bold">Instant</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Green Impact</span>
+                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">🌱</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 my-2">
+                <div>
+                  <div class="text-2xl font-extrabold text-slate-900">${metrics.totalRecycledKg} <span class="text-xs font-medium text-slate-500">kg</span></div>
+                  <p class="text-xs text-slate-500">Waste Recycled</p>
+                </div>
+                <div>
+                  <div class="text-2xl font-extrabold text-teal-700">${metrics.totalCo2Saved} <span class="text-xs font-medium text-teal-600">kg</span></div>
+                  <p class="text-xs text-slate-500">CO₂ Prevented</p>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex items-center justify-between">
+                <span>Green Citizen Tier</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Gold Saver</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrap Catalog & Quick Price Estimator -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">⚖️ Today's Live Scrap Buying Rates</h2>
+                <p class="text-xs text-slate-500">Click any category card below to add it directly to your doorstep pickup request.</p>
+              </div>
+
+              <!-- Quick Estimator Bar -->
+              <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
+                <span class="font-bold text-slate-600 pl-1">Quick Calculator:</span>
+                <select onchange="updateCalc('category', this.value)" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-semibold">
+                  ${state.catalog.map(c => `
+                    <option value="${c.id}" ${c.id === state.calcCategory ? 'selected' : ''}>
+                      ${c.icon} ${c.name} (₹${c.householdRate}/kg)
+                    </option>
+                  `).join('')}
+                </select>
+                <input
+                  type="number"
+                  min="1"
+                  max="500"
+                  value="${state.calcWeight}"
+                  oninput="updateCalc('weight', this.value)"
+                  class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-center font-bold"
+                />
+                <span class="text-slate-500 font-medium">kg =</span>
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-extrabold">₹${calcTotal}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              ${state.catalog.map(cat => {
+                const isSelected = state.pickupForm.selectedItems.some(i => i.categoryId === cat.id);
+                return `
+                  <div
+                    onclick="addScrapCategoryToForm('${cat.id}')"
+                    class="cursor-pointer rounded-xl p-3.5 border transition-all flex flex-col justify-between ${
+                      isSelected
+                        ? 'border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20'
+                        : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'
+                    }"
+                  >
+                    <div>
+                      <div class="flex items-center justify-between gap-1 mb-2">
+                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${cat.badgeColor}">
+                          ₹${cat.householdRate} / ${cat.unit}
+                        </span>
+                        ${isSelected ? '<span class="text-[11px] font-bold text-emerald-700">✓ Added</span>' : ''}
+                      </div>
+                      <div class="text-base font-bold text-slate-900">${cat.icon} ${cat.name}</div>
+                      <p class="text-[11px] text-slate-500 mt-1">${cat.desc}</p>
+                    </div>
+                    <button type="button" class="mt-3 w-full py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">
+                      + Add to Pickup
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Scheduling Form + Active/Completed Pickups -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 5 Cols: Schedule Pickup Form -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">📅 Schedule Doorstep Scrap Pickup</h2>
+                  <p class="text-xs text-slate-500">Select scrap items, estimate weights & book a time slot</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Free Pickup
+                </span>
+              </div>
+
+              <form onsubmit="handleScheduleSubmit(event)" class="space-y-4">
+                <div>
+                  <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
+                    <span>Selected Scrap Categories (${state.pickupForm.selectedItems.length})</span>
+                    <span>Est. Weight (kg)</span>
+                  </div>
+                  <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    ${state.pickupForm.selectedItems.map(item => {
+                      const cat = getCategory(item.categoryId);
+                      const sub = cat.householdRate * (Number(item.estWeight) || 0);
+                      return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                          <div class="min-w-0 flex-1">
+                            <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${cat.icon} ${cat.name}</div>
+                            <div class="text-[11px] text-slate-500">
+                              Rate: ₹${cat.householdRate}/kg • Subtotal: <span class="font-bold text-emerald-700">₹${sub}</span>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden">
+                              <input
+                                type="number"
+                                min="1"
+                                max="500"
+                                value="${item.estWeight}"
+                                onchange="updateFormItemWeight('${item.categoryId}', this.value)"
+                                class="w-14 px-2 py-1 text-sm font-bold text-center focus:outline-none"
+                              />
+                              <span class="text-xs text-slate-400 pr-2">kg</span>
+                            </div>
+                            <button
+                              type="button"
+                              onclick="removeFormItem('${item.categoryId}')"
+                              ${state.pickupForm.selectedItems.length <= 1 ? 'disabled' : ''}
+                              class="p-1.5 text-slate-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
+                              title="Remove item"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="mt-2">
+                    <select
+                      onchange="if(this.value){ addScrapCategoryToForm(this.value); this.value=''; }"
+                      class="w-full text-xs bg-slate-50 border border-dashed border-slate-300 rounded-lg px-3 py-2 text-slate-600 font-medium cursor-pointer"
+                    >
+                      <option value="">+ Add another scrap category...</option>
+                      ${state.catalog.map(c => `<option value="${c.id}">${c.icon} ${c.name} — ₹${c.householdRate}/kg</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pickup Date</label>
+                    <input id="form-date" type="date" value="${state.pickupForm.date}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Time Slot</label>
+                    <select id="form-slot" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm bg-white">
+                      <option ${state.pickupForm.slot.includes('Morning') ? 'selected' : ''}>Morning (09:00 AM - 12:00 PM)</option>
+                      <option ${state.pickupForm.slot.includes('Afternoon') ? 'selected' : ''}>Afternoon (12:30 PM - 03:30 PM)</option>
+                      <option ${state.pickupForm.slot.includes('Evening') ? 'selected' : ''}>Evening (04:00 PM - 06:30 PM)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Doorstep Pickup Address</label>
+                  <textarea id="form-address" rows="2" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm">${state.pickupForm.address}</textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Instant Payout Mode</label>
+                  <select id="form-payout" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm bg-white">
+                    <option>UPI (ananya.s@okaxis)</option>
+                    <option>EcoWallet Instant Credit (+5% Green Bonus)</option>
+                    <option>Direct IMPS Bank Transfer</option>
+                    <option>Cash at Doorstep</option>
+                  </select>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-emerald-800 block">Estimated Doorstep Payout</span>
+                    <span class="text-[11px] text-emerald-600">Settled instantly after digital scale weigh-in</span>
+                  </div>
+                  <div class="text-xl font-extrabold text-emerald-800">₹${formEstTotal}</div>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                  ✓ Confirm & Schedule Pickup
+                </button>
+              </form>
+            </div>
+
+            <!-- Right 7 Cols: Scheduled & Completed Pickups -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">📦 Your Scheduled & Past Pickups</h2>
+                  <p class="text-xs text-slate-500">Share your verification OTP with the collector during doorstep weighing</p>
+                </div>
+                <button onclick="switchRole('collector')" class="self-start sm:self-auto text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 cursor-pointer">
+                  Simulate Collector Weigh-In →
+                </button>
+              </div>
+
+              <div class="space-y-3 flex-1">
+                ${state.pickups.map(pickup => {
+                  const isCompleted = pickup.status === 'Completed';
+                  const isAssigned = pickup.status === 'Assigned';
+                  return `
+                    <div class="rounded-xl border p-4 transition ${isCompleted ? 'bg-slate-50/80 border-slate-200' : 'bg-white border-emerald-200 shadow-sm'}">
+                      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-sm text-slate-900">${pickup.id}</span>
+                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                            isCompleted
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : isAssigned
+                              ? 'bg-sky-100 text-sky-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }">
+                            ${isCompleted ? '✓ Completed & Paid' : isAssigned ? '● Collector Assigned' : '◷ Pending Collector Assignment'}
+                          </span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                          ${!isCompleted ? `<span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs">OTP: <strong>${pickup.otp}</strong></span>` : ''}
+                          <span class="text-slate-400 font-medium">${pickup.date}</span>
+                        </div>
+                      </div>
+
+                      <div class="my-3 flex flex-wrap gap-1.5">
+                        ${pickup.items.map(it => {
+                          const cat = getCategory(it.categoryId);
+                          return `
+                            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                              ${cat.icon} ${cat.name}: <strong>${isCompleted && it.actualWeight !== null ? `${it.actualWeight} kg (Verified)` : `~${it.estWeight} kg`}</strong>
+                            </span>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 text-xs text-slate-600">
+                        <div class="space-y-0.5">
+                          <div>🕒 ${pickup.slot}</div>
+                          <div>🚚 ${pickup.collectorName ? `Assigned to: <strong>${pickup.collectorName}</strong>` : 'Matching nearby verified collector...'}</div>
+                        </div>
+                        <div class="text-left sm:text-right">
+                          <span class="text-[11px] text-slate-400 block">${isCompleted ? `Paid via ${pickup.payoutMethod}` : 'Estimated Payout'}</span>
+                          <span class="text-base font-extrabold ${isCompleted ? 'text-emerald-700' : 'text-slate-900'}">
+                            ₹${isCompleted ? pickup.finalTotal : pickup.estimatedTotal}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 2: SCRAP COLLECTOR APP HTML ---
+    function renderCollectorView(metrics) {
+      const activeCount = state.pickups.filter(p => p.status !== 'Completed').length;
+      const completedCount = state.pickups.filter(p => p.status === 'Completed').length;
+
+      const filteredPickups = state.pickups.filter(p => {
+        if (state.collectorFilter === 'active') return p.status !== 'Completed';
+        if (state.collectorFilter === 'completed') return p.status === 'Completed';
+        return true;
+      });
+
+      return `
+        <div class="space-y-6">
+          <!-- Collector Top Stats -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2 bg-slate-900 text-white rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2">
+                  🧭 Active Agent: Ramesh Kumar (#K-108) • Bengaluru East
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold">Collector Dispatch & Smart Weighing Terminal</h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                  Accept nearby household pickups, record digital weights at the doorstep, and bundle sorted lots for B2B recyclers.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
+                <span>Vehicle: Electric 3-Wheeler Loader (KA-01-EV-4421)</span>
+                <span class="text-emerald-400 font-bold">● Online & Receiving Jobs</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Net Collector Earnings</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">₹</span>
+              </div>
+              <div class="my-2">
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">₹${state.collectorEarnings.toLocaleString('en-IN')}</div>
+                <p class="text-xs text-emerald-600 font-semibold mt-1">Includes B2B wholesale spread & bonuses</p>
+              </div>
+              <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex justify-between">
+                <span>Completed Pickups</span>
+                <span class="font-bold text-slate-800">${completedCount} Jobs</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Route Queue</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">🚚</span>
+              </div>
+              <div class="my-2">
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${activeCount} <span class="text-sm font-medium text-slate-500">Doorstep Stops</span></div>
+                <p class="text-xs text-slate-500 mt-1">Cluster: Indiranagar → Koramangala</p>
+              </div>
+              <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex justify-between">
+                <span>Optimized Route Distance</span>
+                <span class="font-bold text-emerald-700">4.8 km</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 7 Cols: Doorstep Pickup Job Queue -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">📋 Doorstep Pickup Job Queue</h2>
+                  <p class="text-xs text-slate-500">Pickups scheduled in the Household Portal appear here in real time</p>
+                </div>
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                  ${['all', 'active', 'completed'].map(tab => `
+                    <button
+                      onclick="setCollectorFilter('${tab}')"
+                      class="px-2.5 py-1 rounded-md font-semibold capitalize transition cursor-pointer ${
+                        state.collectorFilter === tab ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }"
+                    >
+                      ${tab}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                ${filteredPickups.map(pickup => {
+                  const isPending = pickup.status === 'Pending';
+                  const isAssigned = pickup.status === 'Assigned';
+                  const isCompleted = pickup.status === 'Completed';
+
+                  return `
+                    <div class="rounded-xl border p-4 transition ${isCompleted ? 'bg-slate-50/70 border-slate-200' : 'bg-white border-slate-200 hover:border-emerald-300 shadow-sm'}">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-sm text-slate-900">${pickup.id}</span>
+                          <span class="text-xs font-bold text-slate-700">• ${pickup.householdName}</span>
+                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                            isCompleted
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : isAssigned
+                              ? 'bg-sky-100 text-sky-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }">
+                            ${pickup.status}
+                          </span>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500">${pickup.date} • ${pickup.slot.split(' ')[0]}</span>
+                      </div>
+
+                      <div class="text-xs text-slate-600 mb-3">📍 ${pickup.address}</div>
+
+                      <div class="flex flex-wrap gap-1.5 mb-3">
+                        ${pickup.items.map(it => {
+                          const cat = getCategory(it.categoryId);
+                          return `
+                            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                              ${cat.icon} ${cat.name}: <strong>${isCompleted && it.actualWeight !== null ? `${it.actualWeight} kg` : `~${it.estWeight} kg`}</strong>
+                            </span>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-slate-100">
+                        <div class="text-xs">
+                          <span class="text-slate-400">${isCompleted ? 'Settled Payout: ' : 'Est. Value: '}</span>
+                          <span class="font-extrabold text-sm text-slate-900">₹${isCompleted ? pickup.finalTotal : pickup.estimatedTotal}</span>
+                          <span class="text-slate-400 ml-1">(${pickup.payoutMethod})</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                          ${isPending ? `
+                            <button onclick="acceptPickupJob('${pickup.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                              ✓ Accept & Start Route
+                            </button>
+                          ` : ''}
+                          ${!isCompleted ? `
+                            <button onclick="openWeighModal('${pickup.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                              ⚖️ Weigh & Complete Pickup
+                            </button>
+                          ` : `
+                            <span class="text-xs font-bold text-emerald-700">✓ Verified & Added to Hub Inventory</span>
+                          `}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Collector Aggregated Inventory -->
+            <div class="lg:col-span-5 space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">🏗️ Aggregated Hub Inventory</h2>
+                    <p class="text-xs text-slate-500">Accumulated sorted scrap ready to list as B2B bulk lots</p>
+                  </div>
+                  <span class="text-xl">📦</span>
+                </div>
+
+                <div class="space-y-2.5">
+                  ${state.catalog.map(cat => {
+                    const totalKg = metrics.inventory[cat.id] || 0;
+                    const spread = cat.bulkRate - cat.householdRate;
+                    return `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-900">${cat.icon} ${cat.name}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">+₹${spread}/kg spread</span>
+                          </div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">
+                            Doorstep Buy: ₹${cat.householdRate}/kg → Bulk Sell: ₹${cat.bulkRate}/kg
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                          <div class="text-right">
+                            <span class="text-sm font-extrabold text-slate-900 block">${totalKg.toFixed(1)} kg</span>
+                            <span class="text-[10px] text-slate-500">Worth ₹${Math.round(totalKg * cat.bulkRate)}</span>
+                          </div>
+                          <button
+                            onclick="listInventoryAsBulkLot('${cat.id}')"
+                            class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-emerald-600 hover:text-emerald-700 text-xs font-bold transition cursor-pointer"
+                          >
+                            List Lot
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Live B2B Recycler Buy Orders -->
+              <div class="bg-emerald-950 text-white rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="font-bold text-sm sm:text-base">📈 Live Bulk Buy Orders from Recyclers</h3>
+                    <p class="text-xs text-emerald-300">Guaranteed wholesale off-take rates at partner facilities</p>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  ${state.postedBuyOrders.map(ord => {
+                    const cat = getCategory(ord.categoryId);
+                    return `
+                      <div class="p-3 rounded-xl bg-white/10 border border-white/10 flex items-center justify-between text-xs">
+                        <div>
+                          <div class="font-bold text-white">${cat.icon} ${cat.name} • ${ord.targetWeight} kg Needed</div>
+                          <div class="text-emerald-200 text-[11px]">Buyer: ${ord.buyer}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold">₹${ord.offeredRate}/kg</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 3: RECYCLER B2B HUB HTML ---
+    function renderRecyclerView() {
+      const procuredLots = state.bulkLots.filter(l => l.status === 'Procured');
+      const totalProcuredKg = procuredLots.reduce((sum, l) => sum + l.weightKg, 0);
+
+      const visibleLots = state.bulkLots.filter(
+        l => state.recyclerCategoryFilter === 'all' || l.categoryId === state.recyclerCategoryFilter
+      );
+
+      return `
+        <div class="space-y-6">
+          <!-- B2B Industrial Header -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2">
+                  🏅 CPCB & EPR Authorized Recycler • GreenCycle Industrial Ltd.
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold">B2B Bulk Scrap Procurement & EPR Traceability Hub</h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                  Procure sorted, baled scrap lots directly from verified collector clusters with full source-to-plant ESG compliance.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap gap-4 text-xs text-emerald-300">
+                <span>✓ 100% Source-Traceable Lots</span>
+                <span>✓ Automated EPR Compliance Certificates</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Bulk Procured</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">🏭</span>
+              </div>
+              <div class="my-2">
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${totalProcuredKg.toLocaleString('en-IN')} <span class="text-sm font-medium text-slate-500">kg</span></div>
+                <p class="text-xs text-emerald-600 font-semibold mt-1">Verified Grade-A secondary raw material</p>
+              </div>
+              <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex justify-between">
+                <span>Active Collector Clusters</span>
+                <span class="font-bold text-slate-800">14 Hubs</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">EPR Certificates Issued</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">📜</span>
+              </div>
+              <div class="my-2">
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${procuredLots.length}</div>
+                <p class="text-xs text-slate-500 mt-1">Auditable digital chain-of-custody logs</p>
+              </div>
+              <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex justify-between">
+                <span>ESG Audit Status</span>
+                <span class="text-emerald-700 font-bold">100% Compliant</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 8 Cols: Available Bulk Lots -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">🚛 Live Aggregated Collector Lots (Ready for Dispatch)</h2>
+                  <p class="text-xs text-slate-500">Procure sorted bulk lots listed by local collector hubs</p>
+                </div>
+                <select onchange="setRecyclerFilter(this.value)" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 font-semibold">
+                  <option value="all" ${state.recyclerCategoryFilter === 'all' ? 'selected' : ''}>All Material Categories</option>
+                  ${state.catalog.map(c => `
+                    <option value="${c.id}" ${state.recyclerCategoryFilter === c.id ? 'selected' : ''}>${c.icon} ${c.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="space-y-3">
+                ${visibleLots.map(lot => {
+                  const cat = getCategory(lot.categoryId);
+                  const totalCost = lot.weightKg * lot.ratePerKg;
+                  const isAvailable = lot.status === 'Available';
+
+                  return `
+                    <div class="rounded-xl border p-4 transition ${isAvailable ? 'bg-white border-slate-200 hover:border-emerald-400 shadow-sm' : 'bg-slate-50/80 border-slate-200'}">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-sm text-slate-900">${lot.id}</span>
+                          <span class="text-xs font-bold px-2.5 py-0.5 rounded-md ${cat.badgeColor}">${cat.icon} ${cat.name}</span>
+                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                            ${isAvailable ? '● Available for Procurement' : '✓ Procured'}
+                          </span>
+                        </div>
+                        <span class="text-xs text-slate-400">Listed ${lot.listedTime}</span>
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 my-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                        <div>
+                          <span class="text-slate-400 block">Collection Hub</span>
+                          <span class="font-bold text-slate-800">${lot.hubName}</span>
+                          <span class="text-[11px] text-slate-500 block">${lot.collectorLead}</span>
+                        </div>
+                        <div>
+                          <span class="text-slate-400 block">Quality Specification</span>
+                          <span class="font-bold text-slate-800">${lot.purityGrade}</span>
+                        </div>
+                        <div class="sm:text-right">
+                          <span class="text-slate-400 block">Lot Weight & Bulk Price</span>
+                          <span class="font-extrabold text-sm text-slate-900">${lot.weightKg} kg @ ₹${lot.ratePerKg}/kg</span>
+                          <span class="text-emerald-700 font-extrabold block">Total: ₹${totalCost.toLocaleString('en-IN')}</span>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
+                        ${lot.eprCertId ? `
+                          <div class="inline-flex items-center gap-2 text-xs font-mono bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200">
+                            <span>📜 EPR Certificate ID: <strong>${lot.eprCertId}</strong></span>
+                          </div>
+                        ` : `
+                          <span class="text-xs text-slate-500">Includes digital weighbridge slip & collector cluster manifest</span>
+                        `}
+                        ${isAvailable ? `
+                          <button
+                            onclick="procureBulkLot('${lot.id}')"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                          >
+                            ✓ Procure Bulk Lot (₹${totalCost.toLocaleString('en-IN')})
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right 4 Cols: Post Buy Order & Spread Card -->
+            <div class="lg:col-span-4 space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-base font-bold text-slate-900 mb-1">📢 Post Bulk Procurement Order</h2>
+                <p class="text-xs text-slate-500 mb-4">Broadcast wholesale buy rates to local collector clusters</p>
+
+                <form onsubmit="handlePostBuyOrder(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Material Category</label>
+                    <select id="b2b-order-cat" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm bg-white">
+                      ${state.catalog.map(c => `<option value="${c.id}">${c.icon} ${c.name} (Ref: ₹${c.bulkRate}/kg)</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Required Qty (kg)</label>
+                      <input id="b2b-order-weight" type="number" min="100" step="50" value="500" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Offer Rate (₹/kg)</label>
+                      <input id="b2b-order-rate" type="number" min="5" value="40" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    Broadcast Buy Order to Collectors
+                  </button>
+                </form>
+              </div>
+
+              <!-- Price Spread Transparency Table -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-900 mb-1">📊 Marketplace Price Spread Reference</h3>
+                <p class="text-xs text-slate-500 mb-3">Doorstep household rate vs. B2B wholesale recovery rate</p>
+                <div class="space-y-2 text-xs">
+                  ${state.catalog.map(cat => `
+                    <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                      <span class="font-semibold text-slate-700">${cat.icon} ${cat.name}</span>
+                      <div class="flex items-center gap-2">
+                        <span class="text-slate-500">HH: ₹${cat.householdRate}</span>
+                        <span class="text-slate-400">→</span>
+                        <span class="font-extrabold text-emerald-700">B2B: ₹${cat.bulkRate}/kg</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize App on window load
+    window.onload = function () {
+      renderApp();
+    };
+  </script>
+</body>
+</html>
